@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Sistemas | Neumann</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            body: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --neumann-orange: #E88700;
+      --neumann-orange-hover: #D07700;
+      --bg-canvas: #FFFFFF;
+      --bg-surface: #F4F5F7;
+      --bg-elevated: #FFFFFF;
+      --border-subtle: #E2E5E9;
+      --text-primary: #14171A;
+      --text-secondary: #4B5563;
+    }
+
+    html.dark {
+      --bg-canvas: #0D0D0D;
+      --bg-surface: #1C1F22;
+      --bg-elevated: #24282C;
+      --border-subtle: #2E3338;
+      --text-primary: #FFFFFF;
+      --text-secondary: #D1D5DB;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+
+    .neumann-panel {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+    }
+    html.dark .neumann-panel { background-color: var(--bg-surface); }
+
+    .app-card {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--border-subtle);
+      border-radius: 4px;
+      transition: border-color 0.15s ease;
+    }
+    html.dark .app-card { background-color: var(--bg-surface); }
+    .app-card:hover {
+      border-color: #E88700;
+      border-top-color: #E88700;
+    }
+
+    .neumann-input {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E5E9;
+      border-radius: 4px;
+      color: #14171A;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    html.dark .neumann-input {
+      background-color: #0D0D0D;
+      border: 1px solid #2E3338;
+      color: #FFFFFF;
+    }
+    html.dark .neumann-input option {
+      background-color: #1C1F22;
+      color: #FFFFFF;
+    }
+    .neumann-input:focus {
+      outline: none;
+      border-color: #E88700;
+      box-shadow: 0 0 0 2px rgba(232, 135, 0, 0.22);
+    }
+
+    .btn-primary {
+      background-color: #E88700;
+      color: #FFFFFF;
+      border: 1px solid #E88700;
+      border-radius: 4px;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover { background-color: #D07700; border-color: #D07700; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      transition: border-color 0.15s ease;
+    }
+    html.dark .btn-secondary { background-color: var(--bg-elevated); }
+    .btn-secondary:hover { border-color: #E88700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#E88700]/25">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 1: LOGIN CORPORATIVO NEUMANN                                 -->
+  <!-- ===================================================================== -->
+  <div id="loginView" class="flex-1 flex flex-col justify-between p-6">
+    <div class="flex justify-end">
+      <button type="button" onclick="toggleTheme()" class="btn-secondary px-3 py-1.5 text-xs font-semibold">
+        <span id="loginThemeLabel">Modo Claro</span>
+      </button>
+    </div>
+
+    <div class="w-full max-w-md mx-auto my-auto">
+      <div class="neumann-panel border-t-[3px] border-t-[#E88700] p-8 space-y-6">
+        <!-- Logo Institucional -->
+        <div class="pb-5 border-b border-[#E2E5E9] dark:border-[#2E3338] flex flex-col items-start">
+          <img id="loginLogoDark" alt="Neumann — Plantas y Equipos Térmicos" class="h-11 rounded-[4px] object-contain" />
+          <img id="loginLogoLight" alt="Neumann — Plantas y Equipos Térmicos" class="h-10 object-contain hidden mix-blend-multiply" />
+          <div id="loginLogoFallback" class="hidden flex-col">
+            <span class="font-extrabold text-2xl tracking-tight leading-none">Neumann</span>
+            <span class="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#4B5563] dark:text-[#D1D5DB]">Plantas y Equipos Térmicos</span>
+          </div>
+
+          <div class="flex items-center gap-2 mt-5">
+            <span class="inline-block w-4 h-[2px] bg-[#E88700]"></span>
+            <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#E88700]">Acceso Unificado</span>
+          </div>
+          <h1 class="text-xl font-bold mt-1">Portal de Sistemas Neumann</h1>
+          <p class="text-xs text-[#4B5563] dark:text-[#D1D5DB] mt-1">
+            Selecciona tu nombre e ingresa tu clave personal asignada.
+          </p>
+        </div>
+
+        <!-- Formulario de Acceso -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="inpEmail" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#4B5563] dark:text-[#D1D5DB] mb-1.5">
+              Cuenta Corporativa (@neumannsa.cl)
+            </label>
+            <input
+              id="inpEmail"
+              type="email"
+              required
+              autocomplete="username"
+              placeholder="usuario@neumannsa.cl"
+              onchange="refreshUsersForEmail()"
+              class="neumann-input w-full px-3.5 py-2.5 text-sm font-mono"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="inpUserSelect" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#4B5563] dark:text-[#D1D5DB]">
+                Nombre de Usuario
+              </label>
+              <span id="userCountHint" class="text-[10px] font-mono text-[#E88700]"></span>
+            </div>
+            <select
+              id="inpUserSelect"
+              required
+              onchange="onUserSelectChange()"
+              class="neumann-input w-full px-3.5 py-2.5 text-sm font-semibold"
+            >
+              <option value="">Cargando usuarios...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inpPassword" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#4B5563] dark:text-[#D1D5DB] mb-1.5">
+              Contraseña / PIN Personal
+            </label>
+            <div class="relative">
+              <input
+                id="inpPassword"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="neumann-input w-full pl-3.5 pr-16 py-2.5 text-sm font-mono"
+              />
+              <button
+                type="button"
+                id="btnTogglePass"
+                onclick="togglePasswordVisibility()"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#4B5563] dark:text-[#D1D5DB] hover:text-[#E88700]"
+              >
+                Mostrar
+              </button>
+            </div>
+          </div>
+
+          <div id="loginError" class="hidden rounded-[4px] border-l-4 border-rose-500 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-500 font-medium"></div>
+
+          <button type="submit" id="btnSubmitLogin" class="btn-primary w-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider">
+            Ingresar al Portal
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="text-center text-[11px] text-[#4B5563] dark:text-[#D1D5DB] pt-6">
+      Neumann · Santiago Watt #4480, Talcahuano, Chile · neumann.cl
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2: LANZADOR CENTRAL DE APLICACIONES                          -->
+  <!-- ===================================================================== -->
+  <div id="portalView" class="hidden flex-1 flex flex-col">
+    <!-- Barra Superior Institucional -->
+    <header class="bg-[#F4F5F7] dark:bg-[#1C1F22] border-b border-[#E2E5E9] dark:border-[#2E3338] px-6 lg:px-10 py-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-5">
+          <img id="navLogoDark" alt="Neumann — Plantas y Equipos Térmicos" class="h-10 rounded-[4px] object-contain" />
+          <img id="navLogoLight" alt="Neumann — Plantas y Equipos Térmicos" class="h-9 object-contain hidden mix-blend-multiply" />
+          <div class="hidden sm:block h-7 w-[1px] bg-[#E2E5E9] dark:bg-[#2E3338]"></div>
+          <div class="hidden sm:block">
+            <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#E88700] block">Ecosistema Operativo</span>
+            <span class="text-sm font-bold">Portal Central de Aplicaciones</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-right hidden md:block">
+            <p id="userNameDisplay" class="text-xs font-bold leading-tight">--</p>
+            <p id="userMetaDisplay" class="text-[11px] font-mono text-[#4B5563] dark:text-[#D1D5DB]">--</p>
+          </div>
+
+          <button type="button" onclick="toggleTheme()" class="btn-secondary px-3 py-1.5 text-xs font-semibold">
+            <span id="portalThemeLabel">Modo Claro</span>
+          </button>
+
+          <button type="button" onclick="logoutPortal()" class="btn-secondary px-3 py-1.5 text-xs font-semibold text-rose-500">
+            Cambiar Usuario
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-10 py-8 space-y-6">
+      <div class="pb-5 border-b border-[#E2E5E9] dark:border-[#2E3338] flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="inline-block w-4 h-[2px] bg-[#E88700]"></span>
+            <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#E88700]">Módulos Autorizados</span>
+          </div>
+          <h2 class="text-2xl font-bold tracking-tight">Sistemas de Gestión Neumann</h2>
+          <p class="text-xs sm:text-sm text-[#4B5563] dark:text-[#D1D5DB] mt-1">
+            Selecciona una aplicación para abrir su entorno operativo en una nueva pestaña.
+          </p>
+        </div>
+
+        <div id="areaFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div id="appsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </main>
+
+    <footer class="border-t border-[#E2E5E9] dark:border-[#2E3338] py-4 px-6 text-center text-[11px] text-[#4B5563] dark:text-[#D1D5DB]">
+      Neumann · Plantas y Equipos Térmicos · Santiago Watt #4480, Talcahuano, Chile
+    </footer>
+  </div>
+
+  <script>
+    var LOGO_CONFIG = {
+      darkId: '1UC3Ut1YwGjZFsInv3oEVK-f_rHcindZS',
+      lightId: '1FyYWJAMzTgb2iy28qcEu8WBgeyQdnaQV'
+    };
+
+    var SESSION_STATE = {
+      user: null,
+      apps: [],
+      selectedArea: 'TODAS'
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initLogos();
+      setTheme('dark');
+      loadSessionContext();
+      restoreSavedSession();
+    });
+
+    function initLogos() {
+      setupLogo('loginLogoDark', LOGO_CONFIG.darkId);
+      setupLogo('loginLogoLight', LOGO_CONFIG.lightId);
+      setupLogo('navLogoDark', LOGO_CONFIG.darkId);
+      setupLogo('navLogoLight', LOGO_CONFIG.lightId);
+    }
+
+    function setupLogo(elId, driveId) {
+      var img = document.getElementById(elId);
+      if (!img) return;
+      img.dataset.step = '1';
+      img.onerror = function () {
+        if (img.dataset.step === '1') {
+          img.dataset.step = '2';
+          img.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1000';
+        } else {
+          img.dataset.failed = '1';
+          img.classList.add('hidden');
+        }
+      };
+      img.src = 'https://lh3.googleusercontent.com/d/' + driveId;
+    }
+
+    function setTheme(mode) {
+      var isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+
+      ['loginLogoDark', 'navLogoDark'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.dataset.failed !== '1') el.classList.toggle('hidden', !isDark);
+      });
+      ['loginLogoLight', 'navLogoLight'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.dataset.failed !== '1') el.classList.toggle('hidden', isDark);
+      });
+
+      var nextLabel = isDark ? 'Modo Claro' : 'Modo Oscuro';
+      document.getElementById('loginThemeLabel').textContent = nextLabel;
+      document.getElementById('portalThemeLabel').textContent = nextLabel;
+    }
+
+    function toggleTheme() {
+      var isDark = document.documentElement.classList.contains('dark');
+      setTheme(isDark ? 'light' : 'dark');
+    }
+
+    function togglePasswordVisibility() {
+      var inp = document.getElementById('inpPassword');
+      var btn = document.getElementById('btnTogglePass');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Ocultar';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Mostrar';
+      }
+    }
+
+    function populateUserDropdown(users) {
+      var sel = document.getElementById('inpUserSelect');
+      var hint = document.getElementById('userCountHint');
+
+      if (!users || users.length === 0) {
+        sel.innerHTML = '<option value="">Sin usuarios activos para este correo</option>';
+        hint.textContent = '';
+        return;
+      }
+
+      if (users.length === 1) {
+        var u = users[0];
+        var labelSingle = u.nombre + (u.cargoArea ? ' — ' + u.cargoArea : '');
+        sel.innerHTML = '<option value="' + escHtml(u.idUsuario) + '">' + escHtml(labelSingle) + '</option>';
+        hint.textContent = '1 perfil';
+        document.getElementById('inpPassword').focus();
+      } else {
+        var html = '<option value="">-- Selecciona tu nombre --</option>';
+        for (var i = 0; i < users.length; i++) {
+          var item = users[i];
+          var lbl = item.nombre + (item.cargoArea ? ' — ' + item.cargoArea : '');
+          html += '<option value="' + escHtml(item.idUsuario) + '">' + escHtml(lbl) + '</option>';
+        }
+        sel.innerHTML = html;
+        hint.textContent = users.length + ' perfiles';
+        sel.focus();
+      }
+    }
+
+    function onUserSelectChange() {
+      if (document.getElementById('inpUserSelect').value) {
+        document.getElementById('inpPassword').focus();
+      }
+    }
+
+    function loadSessionContext() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(function (ctx) {
+          if (ctx && ctx.detectedEmail) {
+            document.getElementById('inpEmail').value = ctx.detectedEmail;
+            populateUserDropdown(ctx.users || []);
+          } else {
+            populateUserDropdown([]);
+          }
+        }).getPortalContext();
+      } else {
+        document.getElementById('inpEmail').value = 'info@neumannsa.cl';
+        populateUserDropdown([
+          { idUsuario: 'USR-01', nombre: 'Administrador General', cargoArea: 'Administración y Sistemas' },
+          { idUsuario: 'USR-02', nombre: 'Martin Saelzer', cargoArea: 'Jefe de Ingeniería' }
+        ]);
+      }
+    }
+
+    function refreshUsersForEmail() {
+      var email = document.getElementById('inpEmail').value.trim();
+      var sel = document.getElementById('inpUserSelect');
+      sel.innerHTML = '<option value="">Buscando perfiles...</option>';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(function (users) {
+          populateUserDropdown(users || []);
+        }).getActiveUsersByEmail(email);
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      var idUsuario = document.getElementById('inpUserSelect').value.trim();
+      var email = document.getElementById('inpEmail').value.trim();
+      var pass = document.getElementById('inpPassword').value.trim();
+      var btn = document.getElementById('btnSubmitLogin');
+      var errBox = document.getElementById('loginError');
+
+      if (!idUsuario) {
+        errBox.textContent = 'Selecciona tu nombre de usuario de la lista.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verificando credenciales...';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function (res) {
+            btn.disabled = false;
+            btn.textContent = 'Ingresar al Portal';
+            if (!res || !res.ok) {
+              errBox.textContent = (res && res.message) ? res.message : 'No se pudo iniciar sesión.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            SESSION_STATE.user = res.user;
+            SESSION_STATE.apps = res.apps || [];
+            sessionStorage.setItem('neumann_portal_session', JSON.stringify(res));
+            enterPortal();
+          })
+          .withFailureHandler(function (err) {
+            btn.disabled = false;
+            btn.textContent = 'Ingresar al Portal';
+            errBox.textContent = 'Error de servidor: ' + (err.message || err);
+            errBox.classList.remove('hidden');
+          })
+          .loginAndGetApps(idUsuario, email, pass);
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar al Portal';
+        SESSION_STATE.user = { idUsuario: idUsuario, nombre: 'Administrador General', cargoArea: 'Sistemas', email: email, rol: 'ADMIN' };
+        SESSION_STATE.apps = [
+          { idApp: 'APP-01', codigo: 'IMPORTACIONES', nombre: 'Planificador de Importaciones', descripcion: 'Cálculo de BOM por cámaras y módulos, stock neto y Purchase Requirement.', area: 'Abastecimiento', url: '#', version: 'v2.4', nivelAcceso: 'ADMIN' },
+          { idApp: 'APP-02', codigo: 'CONTROL_HH', nombre: 'Control Semanal HH', descripcion: 'Planilla semanal de proyectistas y prorrateo automático de jefatura.', area: 'Ingeniería', url: '#', version: 'v1.8', nivelAcceso: 'ADMIN' },
+          { idApp: 'APP-03', codigo: 'COSTOS', nombre: 'Control de Costos de Proyectos', descripcion: 'Consolidado de HH, materiales, insumos, presupuesto y flujo mensual MM$.', area: 'Costos', url: '#', version: 'v3.1', nivelAcceso: 'ADMIN' },
+          { idApp: 'APP-04', codigo: 'COMPRAS', nombre: 'Portal de Compras', descripcion: 'Consolidación de OTs, matriz comparativa de cotizaciones, OCs y recepción en bodega.', area: 'Abastecimiento', url: '#', version: 'v2.0', nivelAcceso: 'ADMIN' }
+        ];
+        enterPortal();
+      }
+    }
+
+    function restoreSavedSession() {
+      try {
+        var raw = sessionStorage.getItem('neumann_portal_session');
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.ok && parsed.user) {
+          SESSION_STATE.user = parsed.user;
+          SESSION_STATE.apps = parsed.apps || [];
+          enterPortal();
+        }
+      } catch (e) {}
+    }
+
+    function logoutPortal() {
+      sessionStorage.removeItem('neumann_portal_session');
+      SESSION_STATE.user = null;
+      SESSION_STATE.apps = [];
+      document.getElementById('inpPassword').value = '';
+      document.getElementById('portalView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      loadSessionContext();
+    }
+
+    function enterPortal() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('portalView').classList.remove('hidden');
+
+      var u = SESSION_STATE.user;
+      document.getElementById('userNameDisplay').textContent = u.nombre;
+      document.getElementById('userMetaDisplay').textContent = (u.cargoArea ? u.cargoArea + ' · ' : '') + u.email + ' (' + u.rol + ')';
+
+      renderAreaFilters();
+      renderAppCards();
+    }
+
+    function renderAreaFilters() {
+      var areasMap = { TODAS: true };
+      SESSION_STATE.apps.forEach(function (a) {
+        if (a.area) areasMap[a.area] = true;
+      });
+      var areas = Object.keys(areasMap);
+      var bar = document.getElementById('areaFilterBar');
+      bar.innerHTML = areas.map(function (area) {
+        var active = SESSION_STATE.selectedArea === area;
+        var cls = active ? 'btn-primary px-3 py-1.5 text-xs font-semibold' : 'btn-secondary px-3 py-1.5 text-xs font-semibold';
+        var label = area === 'TODAS' ? 'Todas (' + SESSION_STATE.apps.length + ')' : area;
+        return '<button type="button" onclick="selectArea(\'' + escHtml(area) + '\')" class="' + cls + '">' + escHtml(label) + '</button>';
+      }).join('');
+    }
+
+    function selectArea(area) {
+      SESSION_STATE.selectedArea = area;
+      renderAreaFilters();
+      renderAppCards();
+    }
+
+    function renderAppCards() {
+      var grid = document.getElementById('appsGrid');
+      var list = SESSION_STATE.apps.filter(function (a) {
+        return SESSION_STATE.selectedArea === 'TODAS' || a.area === SESSION_STATE.selectedArea;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full neumann-panel p-8 text-center text-xs text-[#4B5563] dark:text-[#D1D5DB]">No tienes aplicaciones asignadas en esta categoría.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(function (app) {
+        return '<article class="app-card p-6 flex flex-col justify-between gap-5">' +
+          '<div class="space-y-3">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#E88700]">' + escHtml(app.area) + '</span>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-mono font-semibold bg-[#3B6E8C]/15 text-[#3B6E8C]">' + escHtml(app.nivelAcceso) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-[3px] text-[10px] font-mono text-[#4B5563] dark:text-[#D1D5DB] border border-[#E2E5E9] dark:border-[#2E3338]">' + escHtml(app.version) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<h3 class="text-lg font-bold leading-snug">' + escHtml(app.nombre) + '</h3>' +
+            '<p class="text-xs text-[#4B5563] dark:text-[#D1D5DB] leading-relaxed">' + escHtml(app.descripcion) + '</p>' +
+          '</div>' +
+          '<div class="pt-4 border-t border-[#E2E5E9] dark:border-[#2E3338] flex items-center justify-between gap-3">' +
+            '<span class="font-mono text-[11px] text-[#4B5563] dark:text-[#D1D5DB]">' + escHtml(app.codigo) + '</span>' +
+            '<button type="button" onclick="launchApp(\'' + escHtml(app.codigo) + '\', \'' + escHtml(app.nombre) + '\', \'' + escHtml(app.url) + '\')" class="btn-primary px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5">' +
+              '<span>Abrir Aplicación</span>' +
+              '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>' +
+            '</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function launchApp(codigo, nombre, url) {
+      if (typeof google !== 'undefined' && google.script && google.script.run && SESSION_STATE.user) {
+        google.script.run.logAppLaunch(SESSION_STATE.user.email, SESSION_STATE.user.nombre, codigo, nombre);
+      }
+      if (url && url !== '#') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
